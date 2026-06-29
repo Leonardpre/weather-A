@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyCast - Modern Weather Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text-primary: #FFFFFF;
+            --text-secondary: #F0F4F8;
+            --glass-bg: rgba(102, 207, 197, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --accent-turquoise: #20B2AA;
+            --accent-hover: #1c9c95;
+            --highlight-sand: #FDF2E9;
+            --alert-red: #ff4d4d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.35)), 
+                        url('/image/istockphoto-478351742-612x612.jpg') no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            color: var(--text-primary);
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        /* --- Global Glassmorphism Style --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- Header / Search Navigation --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            flex-grow: 1;
+            max-width: 500px;
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: background 0.3s ease;
+        }
+
+        .search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-bar:focus {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-turquoise);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* --- Severe Weather Alert --- */
+        .alert-banner {
+            background: rgba(255, 77, 77, 0.25);
+            border: 1px solid var(--alert-red);
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            backdrop-filter: blur(8px);
+        }
+
+        .alert-icon {
+            font-size: 1.2rem;
+            color: var(--alert-red);
+        }
+
+        /* --- Main Content Grid --- */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1.2fr 1.8fr;
+            }
+        }
+
+        /* --- Left Column: Hero Display --- */
+        .hero-display {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .location {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .weather-icon-main {
+            font-size: 5rem;
+            margin: 15px 0;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+        }
+
+        .temp-display {
+            font-size: 4.5rem;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .condition-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-top: 5px;
+            color: var(--highlight-sand);
+        }
+
+        .feels-like {
+            font-size: 0.95rem;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .hi-lo-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 1.05rem;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 15px;
+        }
+
+        /* --- Right Column Layout --- */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- Secondary Grid (Atmospheric Details) --- */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .detail-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .detail-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* --- Hourly Forecast Carousel --- */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .hourly-carousel {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--glass-border) transparent;
+        }
+
+        .hourly-carousel::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .hourly-carousel::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 10px;
+        }
+
+        .hourly-card {
+            min-width: 80px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .hourly-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .hourly-icon {
+            font-size: 1.6rem;
+            margin: 8px 0;
+        }
+
+        .hourly-temp {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* --- Daily Forecast & Extras Panel --- */
+        .bottom-split {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 650px) {
+            .bottom-split {
+                grid-template-columns: 1.2fr 0.8fr;
+            }
+        }
+
+        .daily-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .daily-row {
+            display: grid;
+            grid-template-columns: 1fr 40px 50px 80px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .daily-day {
+            font-weight: 500;
+        }
+
+        .daily-icon {
+            font-size: 1.25rem;
+            text-align: center;
+        }
+
+        .daily-pop {
+            font-size: 0.8rem;
+            color: #79ece1;
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .daily-range {
+            text-align: right;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* --- Premium Extras Section --- */
+        .extras-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .extra-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+
+        .sun-timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            position: relative;
+        }
+
+        .sun-event {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.85rem;
+        }
+
+        .sun-event span:first-child {
+            color: var(--highlight-sand);
+            font-size: 1.1rem;
+            margin-bottom: 2px;
+        }
+
+        .aqi-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
+
+        .aqi-badge {
+            background: #4fec64;
+            color: #0d3814;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <!-- --- HEADER NAVIGATION --- -->
+        <header class="glass-panel header">
+            <div class="logo">SkyCast</div>
+            <div class="search-container">
+                <input id="searchBox" type="text" class="search-bar" placeholder="Search for cities (e.g. Lagos, NG)...">
+                <button class="btn btn-accent">Search</button>
+                <button class="btn btn-glass">📍</button>
+            </div>
+        </header>
+
+        <!-- --- SEVERE WEATHER ALERT BANNER (Bonus Feature) --- -->
+        <div class="alert-banner">
+            <span class="alert-icon">⚠️</span>
+            <marquee behavior="scroll" direction="left" scrollamount="4">
+                Severe Weather Warning: High Surf Advisory and Flash Flood Watch active for coastal areas. Plan accordingly.
+            </marquee>
+        </div>
+
+        <!-- --- MAIN MAIN-LAYOUT CONTENT --- -->
+        <main class="main-layout">
+            
+            <!-- --- 1. CORE DISPLAY (Above the Fold / Left Column) --- -->
+            <section class="glass-panel hero-display">
+                <div class="location-box">
+                    <h2 class="location">Ogbomoso, NG</h2>
+                </div>
+                
+                <div class="weather-icon-main">☀️</div>
+                
+                <div class="temp-box">
+                    <div class="temp-display">31°C</div>
+                    <div class="condition-text">Sunny & Vibrant</div>
+                    <div class="feels-like">Feels like 34°C</div>
+                </div>
+
+                <div class="hi-lo-container">
+                    <div class="hi-temp">Max: <strong>33°C</strong></div>
+                    <div class="lo-temp">Min: <strong>24°C</strong></div>
+                </div>
+            </section>
+
+            <!-- --- RIGHT COLUMN ELEMENTS --- -->
+            <div class="right-column">
+                
+                <!-- --- 2. ATMOSPHERIC DETAILS (Secondary Grid) --- -->
+                <section class="glass-panel">
+                    <h3 class="section-title">Atmospheric Conditions</h3>
+                    <div class="details-grid">
+                        <div class="detail-card">
+                            <div class="detail-icon">💧</div>
+                            <div class="detail-label">Humidity</div>
+                            <div class="detail-value">64%</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">🌧️</div>
+                            <div class="detail-label">Precipitation</div>
+                            <div class="detail-value">10%</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">💨</div>
+                            <div class="detail-label">Wind Speed</div>
+                            <div class="detail-value">14 km/h SW</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">☀️</div>
+                            <div class="detail-label">UV Index</div>
+                            <div class="detail-value">9 (Very High)</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">👁️</div>
+                            <div class="detail-label">Visibility</div>
+                            <div class="detail-value">10 km</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">⏲️</div>
+                            <div class="detail-label">Pressure</div>
+                            <div class="detail-value">1012 hPa</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- --- 3. HOURLY FORECAST (Next 24 Hours) --- -->
+                <section class="glass-panel">
+                    <h3 class="section-title">Hourly Forecast</h3>
+                    <div class="hourly-carousel">
+                        <div class="hourly-card">
+                            <div class="hourly-time">Now</div>
+                            <div class="hourly-icon">☀️</div>
+                            <div class="hourly-temp">31°</div>
+                        </div>
+                        <div class="hourly-card">
+                            <div class="hourly-time">2 PM</div>
+                            <div class="hourly-icon">☀️</div>
+                            <div class="hourly-temp">33°</div>
+                        </div>
+                        <div class="hourly-card">
+                            <div class="hourly-time">4 PM</div>
+                            <div class="hourly-icon">🌤️</div>
+                            <div class="hourly-temp">32°</div>
+                        </div>
+                        <div class="hourly-card">
+                            <div class="hourly-time">6 PM</div>
+                            <div class="hourly-icon">⛅</div>
+                            <div class="hourly-temp">29°</div>
+                        </div>
+                        <div class="hourly-card">
+                            <div class="hourly-time">8 PM</div>
+                            <div class="hourly-icon">🌙</div>
+                            <div class="hourly-temp">27°</div>
+                        </div>
+                        <div class="hourly-card">
+                            <div class="hourly-time">10 PM</div>
+                            <div class="hourly-icon">🌙</div>
+                            <div class="hourly-temp">26°</div>
+                        </div>
+                        <div class="hourly-card">
+                            <div class="hourly-time">Midnight</div>
+                            <div class="hourly-icon">☁️</div>
+                            <div class="hourly-temp">25°</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- --- LOWER SECTIONS SPLIT (Daily + Extras) --- -->
+                <div class="bottom-split">
+                    
+                    <!-- --- 3. DAILY FORECAST (Next 5 Days) --- -->
+                    <section class="glass-panel">
+                        <h3 class="section-title">5-Day Forecast</h3>
+                        <div class="daily-list">
+                            <div class="daily-row">
+                                <span class="daily-day">Tomorrow</span>
+                                <span class="daily-icon">🌤️</span>
+                                <span class="daily-pop">20%</span>
+                                <span class="daily-range">33° / 24°</span>
+                            </div>
+                            <div class="daily-row">
+                                <span class="daily-day">Wednesday</span>
+                                <span class="daily-icon">🌦️</span>
+                                <span class="daily-pop">60%</span>
+                                <span class="daily-range">30° / 23°</span>
+                            </div>
+                            <div class="daily-row">
+                                <span class="daily-day">Thursday</span>
+                                <span class="daily-icon">⛈️</span>
+                                <span class="daily-pop">85%</span>
+                                <span class="daily-range">28° / 22°</span>
+                            </div>
+                            <div class="daily-row">
+                                <span class="daily-day">Friday</span>
+                                <span class="daily-icon">🌤️</span>
+                                <span class="daily-pop">15%</span>
+                                <span class="daily-range">32° / 24°</span>
+                            </div>
+                            <div class="daily-row">
+                                <span class="daily-day">Saturday</span>
+                                <span class="daily-icon">☀️</span>
+                                <span class="daily-pop">5%</span>
+                                <span class="daily-range">34° / 25°</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- --- 4. "NICE-TO-HAVES" (Premium Features) --- -->
+                    <section class="glass-panel extras-panel">
+                        <h3 class="section-title">Premium Extras</h3>
+                        
+                        <!-- Sunrise/Sunset Box -->
+                        <div class="extra-box">
+                            <h4 style="font-size: 0.85rem; font-weight:500; opacity:0.8;">Daylight Cycle</h4>
+                            <div class="sun-timeline">
+                                <div class="sun-event">
+                                    <span>🌅</span>
+                                    <strong>06:15 AM</strong>
+                                    <small style="opacity:0.7">Sunrise</small>
+                                </div>
+                                <div style="flex-grow:1; border-top: 2px dashed rgba(255,255,255,0.3); margin: 0 10px; transform:translateY(-8px);"></div>
+                                <div class="sun-event" style="text-align: right;">
+                                    <span>🌇</span>
+                                    <strong>06:58 PM</strong>
+                                    <small style="opacity:0.7">Sunset</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Air Quality Box -->
+                        <div class="extra-box">
+                            <h4 style="font-size: 0.85rem; font-weight:500; opacity:0.8;">Air Quality (AQI)</h4>
+                            <div class="aqi-container">
+                                <span style="font-size: 1.3rem; font-weight:600;">42</span>
+                                <span class="aqi-badge">Good</span>
+                            </div>
+                            <p style="font-size:0.75rem; opacity:0.7; margin-top: 5px;">Air quality is satisfactory, and air pollution poses little or no risk.</p>
+                        </div>
+                    </section>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+</body>
+<script src="/script.js"></script>
+</html>
